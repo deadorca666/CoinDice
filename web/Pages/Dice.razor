@@ -4,27 +4,39 @@
 
 <Logo />
 
-<div class="dice-stage">
-    <div class="die" style="transform:rotateX(@(rx)deg) rotateY(@(ry)deg)">
-        @foreach (var (face, cls) in Faces)
-        {
-            <div class="side @cls">
-                @for (var cell = 1; cell <= 9; cell++)
-                {
-                    <span class="@(Pips[face].Contains(cell) ? "pip" : null)"></span>
-                }
-            </div>
-        }
-    </div>
+<div class="count">
+    @for (var c = 1; c <= 3; c++)
+    {
+        var n = c;
+        <button class="@(n == count ? "on" : null)" disabled="@rolling" @onclick="() => SetCount(n)">@n</button>
+    }
 </div>
 
-<div class="result">@(rolling ? "â€¦" : roll?.ToString() ?? "Roll it")</div>
+<div class="dice-stage" style="--s:@(count == 1 ? 140 : count == 2 ? 110 : 90)px">
+    @for (var d = 0; d < count; d++)
+    {
+        var die = d;
+        <div class="die" style="transform:rotateX(@(rx[die])deg) rotateY(@(ry[die])deg)">
+            @foreach (var (face, cls) in Faces)
+            {
+                <div class="side @cls">
+                    @for (var cell = 1; cell <= 9; cell++)
+                    {
+                        <span class="@(Pips[face].Contains(cell) ? "pip" : null)"></span>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<div class="result">@(rolling ? "…" : values is null ? "Roll it" : count == 1 ? values[0].ToString() : $"{string.Join(" + ", values)} = {values.Sum()}")</div>
 
 <button class="btn-game" @onclick="Roll" disabled="@rolling">Roll</button>
 
 @if (history.Count > 0)
 {
-    <div class="tally history">@string.Join("  ", history)</div>
+    <div class="tally history">@string.Join("   ", history)</div>
 }
 
 <a class="back" href="">Back</a>
@@ -46,24 +58,34 @@
         [1] = (0, 0), [6] = (0, 180), [2] = (0, -90), [5] = (0, 90), [3] = (-90, 0), [4] = (90, 0),
     };
 
-    int rx = -20, ry = 20;
+    int count = 1;
+    readonly int[] rx = [-20, -20, -20], ry = [20, 20, 20];
     bool rolling;
-    int? roll;
-    readonly List<int> history = [];
+    int[]? values;
+    readonly List<string> history = [];
+
+    void SetCount(int n)
+    {
+        count = n;
+        values = null;
+    }
 
     async Task Roll()
     {
         rolling = true;
-        var n = Random.Shared.Next(1, 7);
-        var (x, y) = Target[n];
-        // Spin forward 3+ full turns on each axis, then settle on the chosen face.
-        rx = (rx / 360 + 3) * 360 + x;
-        ry = (ry / 360 + 4) * 360 + y;
-        StateHasChanged();
+        var rolled = new int[count];
+        for (var d = 0; d < count; d++)
+        {
+            rolled[d] = Random.Shared.Next(1, 7);
+            var (x, y) = Target[rolled[d]];
+            // Spin forward 3+ full turns on each axis, then settle on the chosen face.
+            rx[d] = (rx[d] / 360 + 3) * 360 + x;
+            ry[d] = (ry[d] / 360 + 4 + d) * 360 + y;
+        }
         await Task.Delay(1600);
-        roll = n;
-        history.Insert(0, n);
-        if (history.Count > 10) history.RemoveAt(10);
+        values = rolled;
+        history.Insert(0, count == 1 ? $"{rolled[0]}" : $"{string.Join("+", rolled)}={rolled.Sum()}");
+        if (history.Count > 8) history.RemoveAt(8);
         rolling = false;
     }
 }

@@ -14,27 +14,32 @@ h2{font-weight:500;font-size:22px;margin:42px 0 14px;display:inline-block;border
 
 #blazor-error-ui{display:none;position:fixed;bottom:0;left:0;width:100%;box-sizing:border-box;padding:.6rem 1.25rem;background:#222;color:#fff}
 #blazor-error-ui .dismiss{cursor:pointer;position:absolute;right:.75rem;top:.5rem}
-.coin-stage{perspective:800px;display:flex;justify-content:center;margin:40px 0 10px}
-.coin{width:180px;height:180px;position:relative;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
+.coin-stage{--s:180px;perspective:800px;display:flex;justify-content:center;gap:calc(var(--s)*.2);margin:40px 0 10px}
+.coin{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
 .face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;border:4px solid #fff;background:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #d11}
 .face img{width:80%}
 .tails{transform:rotateY(180deg)}
-.tails span{font:700 110px/1 'UnifrakturCook',serif;color:#d11}
+.tails span{font:700 calc(var(--s)*.6)/1 'UnifrakturCook',serif;color:#d11}
 .result{font:700 56px/1.2 'UnifrakturCook',serif;margin:24px 0;min-height:1.2em}
 .btn-game:disabled{opacity:.5;cursor:default}
 .tally{display:flex;justify-content:space-around;font-size:22px;margin:24px 0}
 .tally b{color:#d11;font-size:28px;margin-left:6px}
-.dice-stage{perspective:700px;display:flex;justify-content:center;margin:60px 0 40px}
-.die{width:140px;height:140px;position:relative;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
+.dice-stage{--s:140px;perspective:700px;display:flex;justify-content:center;gap:calc(var(--s)*.35);margin:60px 0 40px}
+.die{width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
 .side{position:absolute;inset:0;background:#000;border:3px solid #fff;border-radius:18px;box-shadow:inset 0 0 0 2px #d11;
-  display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:16px;backface-visibility:hidden}
+  display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--s)*.11);backface-visibility:hidden}
 .pip{background:#fff;border-radius:50%;width:70%;height:70%;margin:auto}
-.f-front{transform:translateZ(70px)}
-.f-back{transform:rotateY(180deg) translateZ(70px)}
-.f-right{transform:rotateY(90deg) translateZ(70px)}
-.f-left{transform:rotateY(-90deg) translateZ(70px)}
-.f-top{transform:rotateX(90deg) translateZ(70px)}
-.f-bottom{transform:rotateX(-90deg) translateZ(70px)}
+.f-front{transform:translateZ(calc(var(--s)/2))}
+.f-back{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f-right{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.f-left{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.f-top{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+.f-bottom{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
 .history{justify-content:center;letter-spacing:.1em}
 footer{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:48px;font-size:18px;color:#bbb}
 footer img{width:36px}
+.count{display:flex;justify-content:center;gap:10px;margin-top:28px}
+.count button{width:48px;height:48px;background:none;border:1px solid #fff;color:#fff;font:700 28px/1 'UnifrakturCook',serif;cursor:pointer}
+.count button.on{background:#d11;border-color:#d11}
+.count button:disabled{opacity:.5;cursor:default}
+.result.small{font-size:36px}

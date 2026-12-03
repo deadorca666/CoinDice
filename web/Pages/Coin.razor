@@ -4,14 +4,26 @@
 
 <Logo />
 
-<div class="coin-stage">
-    <div class="coin @(flipping ? "flipping" : "")" style="transform:rotateY(@(rotation)deg)">
-        <div class="face heads"><img src="orca.png" alt="Heads" /></div>
-        <div class="face tails"><span>X</span></div>
-    </div>
+<div class="count">
+    @for (var c = 1; c <= 3; c++)
+    {
+        var n = c;
+        <button class="@(n == count ? "on" : null)" disabled="@flipping" @onclick="() => SetCount(n)">@n</button>
+    }
 </div>
 
-<div class="result">@(flipping ? "…" : result ?? "Call it")</div>
+<div class="coin-stage" style="--s:@(count == 1 ? 180 : count == 2 ? 140 : 100)px">
+    @for (var i = 0; i < count; i++)
+    {
+        var coin = i;
+        <div class="coin" style="transform:rotateY(@(rotation[coin])deg)">
+            <div class="face heads"><img src="orca.png" alt="Heads" /></div>
+            <div class="face tails"><span>X</span></div>
+        </div>
+    }
+</div>
+
+<div class="result @(count > 1 ? "small" : null)">@(flipping ? "…" : results is null ? "Call it" : string.Join(count == 1 ? "" : " · ", results.Select(h => h ? "Heads" : "Tails")))</div>
 
 <button class="btn-game" @onclick="Flip" disabled="@flipping">Flip</button>
 
@@ -23,20 +35,31 @@
 <a class="back" href="">Back</a>
 
 @code {
-    int rotation, heads, tails;
+    int count = 1, heads, tails;
+    readonly int[] rotation = [0, 0, 0];
     bool flipping;
-    string? result;
+    bool[]? results; // true = heads
+
+    void SetCount(int n)
+    {
+        count = n;
+        results = null;
+    }
 
     async Task Flip()
     {
         flipping = true;
-        var isHeads = Random.Shared.Next(2) == 0;
-        // Always spin forward 5 full turns, then land on the chosen face.
-        rotation = (rotation / 360 + 5) * 360 + (isHeads ? 0 : 180);
-        StateHasChanged();
+        var flips = new bool[count];
+        for (var i = 0; i < count; i++)
+        {
+            flips[i] = Random.Shared.Next(2) == 0;
+            // Spin forward 5+ full turns (more for later coins), then land on the chosen face.
+            rotation[i] = (rotation[i] / 360 + 5 + i) * 360 + (flips[i] ? 0 : 180);
+        }
         await Task.Delay(1600);
-        result = isHeads ? "Heads" : "Tails";
-        if (isHeads) heads++; else tails++;
+        results = flips;
+        heads += flips.Count(h => h);
+        tails += flips.Count(h => !h);
         flipping = false;
     }
 }
