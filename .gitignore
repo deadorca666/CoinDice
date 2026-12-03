@@ -1,2 +1,6 @@
 bin/
 obj/
+publish/
+.vercel/
+.env*.local
+.omc/

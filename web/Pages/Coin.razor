@@ -1,0 +1,42 @@
+@page "/coin"
+
+<PageTitle>Coin Flip</PageTitle>
+
+<Logo />
+
+<div class="coin-stage">
+    <div class="coin @(flipping ? "flipping" : "")" style="transform:rotateY(@(rotation)deg)">
+        <div class="face heads"><img src="orca.png" alt="Heads" /></div>
+        <div class="face tails"><span>X</span></div>
+    </div>
+</div>
+
+<div class="result">@(flipping ? "…" : result ?? "Call it")</div>
+
+<button class="btn-game" @onclick="Flip" disabled="@flipping">Flip</button>
+
+<div class="tally">
+    <span>Heads <b>@heads</b></span>
+    <span>Tails <b>@tails</b></span>
+</div>
+
+<a class="back" href="">Back</a>
+
+@code {
+    int rotation, heads, tails;
+    bool flipping;
+    string? result;
+
+    async Task Flip()
+    {
+        flipping = true;
+        var isHeads = Random.Shared.Next(2) == 0;
+        // Always spin forward 5 full turns, then land on the chosen face.
+        rotation = (rotation / 360 + 5) * 360 + (isHeads ? 0 : 180);
+        StateHasChanged();
+        await Task.Delay(1600);
+        result = isHeads ? "Heads" : "Tails";
+        if (isHeads) heads++; else tails++;
+        flipping = false;
+    }
+}
