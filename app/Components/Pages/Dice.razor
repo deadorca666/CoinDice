@@ -1,0 +1,70 @@
+@page "/dice"
+@rendermode InteractiveServer
+
+<PageTitle>Dice Roll</PageTitle>
+
+<Logo />
+
+<div class="dice-stage">
+    <div class="die" style="transform:rotateX(@(rx)deg) rotateY(@(ry)deg)">
+        @foreach (var (face, cls) in Faces)
+        {
+            <div class="side @cls">
+                @for (var cell = 1; cell <= 9; cell++)
+                {
+                    <span class="@(Pips[face].Contains(cell) ? "pip" : null)"></span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="result">@(rolling ? "…" : roll?.ToString() ?? "Roll it")</div>
+
+<button class="btn-game" @onclick="Roll" disabled="@rolling">Roll</button>
+
+@if (history.Count > 0)
+{
+    <div class="tally history">@string.Join("  ", history)</div>
+}
+
+<a class="back" href="">Back</a>
+
+@code {
+    // Opposite faces sum to 7. CSS class places each face on the cube.
+    static readonly (int, string)[] Faces =
+        [(1, "f-front"), (6, "f-back"), (2, "f-right"), (5, "f-left"), (3, "f-top"), (4, "f-bottom")];
+
+    static readonly Dictionary<int, int[]> Pips = new()
+    {
+        [1] = [5], [2] = [1, 9], [3] = [1, 5, 9],
+        [4] = [1, 3, 7, 9], [5] = [1, 3, 5, 7, 9], [6] = [1, 3, 4, 6, 7, 9],
+    };
+
+    // Cube rotation (x, y) that brings each face toward the viewer.
+    static readonly Dictionary<int, (int x, int y)> Target = new()
+    {
+        [1] = (0, 0), [6] = (0, 180), [2] = (0, -90), [5] = (0, 90), [3] = (-90, 0), [4] = (90, 0),
+    };
+
+    int rx = -20, ry = 20;
+    bool rolling;
+    int? roll;
+    readonly List<int> history = [];
+
+    async Task Roll()
+    {
+        rolling = true;
+        var n = Random.Shared.Next(1, 7);
+        var (x, y) = Target[n];
+        // Spin forward 3+ full turns on each axis, then settle on the chosen face.
+        rx = (rx / 360 + 3) * 360 + x;
+        ry = (ry / 360 + 4) * 360 + y;
+        StateHasChanged();
+        await Task.Delay(1600);
+        roll = n;
+        history.Insert(0, n);
+        if (history.Count > 10) history.RemoveAt(10);
+        rolling = false;
+    }
+}
